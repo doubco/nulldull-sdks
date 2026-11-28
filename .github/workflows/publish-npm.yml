@@ -1,0 +1,48 @@
+name: Publish npm package
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        type: choice
+        required: true
+        options: [sdk, react, grid-core, grid-react]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'doubco/nulldull-sdks' && github.ref == 'refs/heads/main'
+    environment: npm-production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install -g npm@11.11.0
+      - name: Publish reviewed package
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          set -eu
+          case "$PACKAGE" in
+            sdk|react)
+              cd node
+              npm ci
+              npm run build
+              if [ "$PACKAGE" = react ]; then cd ../react; npm ci; fi
+              npm publish --access public --provenance
+              ;;
+            grid-core|grid-react)
+              cd "releases/$PACKAGE"
+              set -- *.tgz
+              test "$#" -eq 1 && test -f "$1" || exit 1
+              tar -xOzf "$1" package/package.json | jq -e --arg name "@nulldull/$PACKAGE" '.name == $name and .repository.url == "git+https://github.com/doubco/nulldull-sdks.git"'
+              npm publish "./$1" --access public --provenance
+              ;;
+            *) exit 1 ;;
+          esac
