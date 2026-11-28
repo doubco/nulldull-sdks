@@ -4,7 +4,11 @@ All NullDull SDKs share one version, the repository's release tag; the Kotlin Gr
 
 ## 0.4.1 (26 November 2026)
 
-Swift only: the Swift package tag is `0.4.1`. The other SDKs and the Kotlin Grid artifacts are unchanged.
+Swift: the Swift package tag is `0.4.1`.
+
+Node and React: `@nulldull/sdk` and `@nulldull/react` 0.4.1 (28 November 2026) contain no code changes. They are the first npm releases published from this repository by GitHub Actions through npm Trusted Publishing, with signed provenance linking each package to its source commit and workflow run.
+
+The Python, Go and Kotlin SDKs and the Kotlin Grid artifacts are unchanged.
 
 - **Fix for Swift Grid.** Markdown page links with an anchor, such as `[Pricing](/plans#pricing)`, work again on macOS 15. In 0.4.0 the system Markdown parser on that release dropped their destinations, so they rendered as inert text. Links without an anchor and structured node links were not affected.
 - The Grid UI tests mount their host view before measuring layout.
